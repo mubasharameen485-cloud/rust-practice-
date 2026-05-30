@@ -1,0 +1,40 @@
+syntax = "proto3";
+package system;
+
+// --- Purana Code (Unary & Server Streaming) ---
+message StatusRequest { string region = 1; }
+message ServerInfo { string server_name = 1; uint32 active_users = 2; bool is_online = 3; }
+message ServerLog { string log_message = 1; }
+
+// --- NAYA CODE (Client Streaming) YAHAN SE SHURU HOTA HAI ---
+
+// 1. Input Message (Jo Client lagataar bhejega)
+message SensorReading {
+    string sensor_id = 1;
+    float temperature = 2; // float yani point wala number (e.g., 36.5)
+}
+
+// 2. Output Message (Jo Server aakhir mein ek dafa bhejega)
+message UploadSummary {
+    uint32 total_readings_received = 1;
+    string message = 2;
+}
+// 1. Chat Message ki Dabbi (Ye Client bhi bhejega aur Server bhi bhejega)
+message ChatMessage {
+    string user = 1;
+    string message = 2;
+}
+
+service Monitor {
+    // Purana: Unary
+    rpc GetServerStatus (StatusRequest) returns (ServerInfo);
+    
+    // Purana: Server Streaming
+    rpc WatchServerLogs (StatusRequest) returns (stream ServerLog); 
+    
+    // Naya: Client Streaming (Note karo 'stream' kahan laga hai)
+    rpc UploadSensorData (stream SensorReading) returns (UploadSummary);
+    // 4. Naya: Bidirectional Streaming (Dono taraf 'stream' laga hai)
+    rpc LiveChat (stream ChatMessage) returns (stream ChatMessage);
+
+}
